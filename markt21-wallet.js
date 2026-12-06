@@ -198,6 +198,8 @@
     text('profileStars', value);
     text('mw21-value', value);
     text('mw21-status', walletMessage);
+    const status = byId('mw21-status');
+    if (status) status.hidden = !walletMessage;
 
     const list = byId('mw21-history');
 
@@ -402,7 +404,7 @@
           balance = data.balance;
 
           walletMessage =
-            'Баланс магазина · данные D1';
+            '';
 
           paint();
 
@@ -480,9 +482,6 @@
             aria-live="polite"
           >—</div>
 
-          <div class="mw21-caption">
-            Stars · баланс магазина
-          </div>
 
           <div
             class="mw21-status"
@@ -498,8 +497,7 @@
 
           <p>
             Приём платежей пока недоступен.
-            Мы не списываем Stars
-            и не выставляем счета.
+
           </p>
 
           <button
@@ -507,7 +505,7 @@
             class="mw21-disabled"
             disabled
           >
-            Пополнение недоступно
+            Пополнить баланс
           </button>
 
         </div>
@@ -531,10 +529,6 @@
           Обновить данные
         </button>
 
-        <p class="mw21-note">
-          Баланс магазина не является
-          балансом FluxoGram.
-        </p>
 
       </div>
 
