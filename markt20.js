@@ -207,11 +207,12 @@ $('claim').onclick=$('taskClaim').onclick=claim;
 function bonusEffect(){if(!motionEnabled())return;let r=$('balanceBtn').getBoundingClientRect();let pop=document.createElement('span');pop.className='bonusPop';pop.textContent='+25 ✦';pop.style.left=(r.left+r.width/2)+'px';pop.style.top=(r.bottom+4)+'px';document.body.append(pop);pop.addEventListener('animationend',()=>pop.remove(),{once:true});setTimeout(()=>pop.remove(),1300)}
 
 function freeUnavailable(){showSheet('Free','<p>Пока этот раздел недоступен. Мы уже работаем над его созданием.</p>','<button class="white full" id="freeOK">Понятно</button>');$('freeOK').onclick=closeSheet}
+function arenaUnavailable(){showSheet('Арена','<p>Раздел временно закрыт. Маркет, подарки и профиль доступны.</p>','<button class="white full" id="arenaOK">Понятно</button>');$('arenaOK').onclick=closeSheet}
 function go(id){
+ if(id==='arena'){arenaUnavailable();return}
  if(id==='free'){freeUnavailable();return}
  if(id===current)return;
  storeCatalog();
- if(current==='arena'&&running)finish(false);
  current=id;
  document.querySelectorAll('.page').forEach(el=>{el.hidden=el.id!==id;el.classList.remove('in')});
  $(id).classList.add('in');
@@ -261,13 +262,11 @@ function filterSheet(k){
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>filterSheet(b.dataset.filter));
 $('clear').onclick=()=>{Object.keys(filters).forEach(k=>filters[k]='');$('search').value='';render();updateCategories()};$('sort').onclick=()=>{sort=!sort;$('sort').setAttribute('aria-pressed',String(sort));render();toast(sort?'По названию':'Исходный порядок')};$('layout').onclick=()=>{grid=!grid;$('layout').setAttribute('aria-pressed',grid);render()};$('search').oninput=render;$('resetVisible').onclick=()=>$('clear').click();
 function settings(){showSheet('Меню',`<div class="sheetrow"><div style="flex:1"><h3>Скругления интерфейса</h3><p>Вернуть мягкие углы карточек, кнопок и меню.</p></div><input type="checkbox" class="switch" aria-label="Скругления интерфейса" id="roundedUI" ${state.rounded?'checked':''}></div><div class="sheetrow"><div style="flex:1"><h3>Анимации интерфейса</h3><p>Плавные переходы и стеклянная навигация.</p></div><input type="checkbox" class="switch" aria-label="Анимации интерфейса" id="motion" ${state.motion?'checked':''}></div><div class="sheetrow"><div style="flex:1"><h3>Учитывать настройки системы</h3><p>Ограничивать движение, если это выбрано в системе.</p></div><input type="checkbox" class="switch" aria-label="Учитывать настройки системы" id="respectMotion" ${state.respectSystemMotion?'checked':''}></div><div class="sheetrow"><div style="flex:1"><h3>Анимации подарков</h3><p>Мягкое движение иллюстраций.</p></div><input type="checkbox" class="switch" id="giftMotion" aria-label="Анимации подарков" ${state.giftMotion?'checked':''}></div><div class="sheetrow"><div style="flex:1"><h3>Вибрация</h3><p>При нажатии, если устройство поддерживает.</p></div><input type="checkbox" class="switch" id="vibration" aria-label="Вибрация" ${state.vibration?'checked':''}></div><div class="sheetrow"><div><h3>Язык</h3><p>Русский</p></div></div><button class="choice" id="resetState">Сбросить данные <span>›</span></button><button class="choice" id="motionPreview">Проверить анимацию <span>›</span></button><p id="motionStatus" role="status">${motionStatus()}</p><p>MARKT · версия 18.0</p>`);$('motionPreview').onclick=()=>{if(!motionEnabled()){toast(motionStatus());return}const el=$('motionPreview');el.animate([{transform:'translateX(0)',backgroundColor:'#242424'},{transform:'translateX(7px)',backgroundColor:'#214365'},{transform:'translateX(0)',backgroundColor:'#242424'}],{duration:720,easing:'cubic-bezier(.22,.8,.3,1)'});toast('Анимации включены')};$('roundedUI').onchange=e=>{state.rounded=e.target.checked;save()};$('motion').onchange=e=>{state.motion=e.target.checked;save()};$('respectMotion').onchange=e=>{state.respectSystemMotion=e.target.checked;save()};$('giftMotion').onchange=e=>{state.giftMotion=e.target.checked;save()};$('vibration').onchange=e=>{state.vibration=e.target.checked;save()};$('resetState').onclick=()=>{showSheet('Сбросить данные?','<p>Будут удалены только локальные очки, коллекция и локальная статистика.</p>','<button class="white full" id="confirmReset">Сбросить</button>');$('confirmReset').onclick=()=>{if(!cloudReady()){toast('Синхронизация пока недоступна');return}state=defaults();save();render();closeSheet();toast('Данные сброшены')}}}
-$('settingsBtn').onclick=$('openSettings').onclick=settings;$('about').onclick=()=>showSheet('MARKT','<p>MARKT — пространство для коллекций, избранного и бесплатных игр.</p><p>Личная коллекция не является подарками FluxoGram. Покупки и переводы не подключены. Режим хранения указан в профиле.</p>');$('balanceBtn').onclick=()=>showSheet('Баланс',`<div class="sheethero" style="background:radial-gradient(ellipse,#6c4c17,#2b2318)">${art('🌟')}</div><h2>Баланс пока недоступен</h2><p>Пополнение и переводы не подключены. Личная коллекция не является балансом FluxoGram.</p>`);
+$('settingsBtn').onclick=$('openSettings').onclick=settings;$('about').onclick=()=>showSheet('MARKT','<p>MARKT — пространство для коллекций и избранного. Арена временно закрыта.</p><p>Личная коллекция не является подарками FluxoGram. Покупки и переводы не подключены. Режим хранения указан в профиле.</p>');$('balanceBtn').onclick=()=>showSheet('Баланс',`<div class="sheethero" style="background:radial-gradient(ellipse,#6c4c17,#2b2318)">${art('🌟')}</div><h2>Баланс пока недоступен</h2><p>Пополнение и переводы не подключены. Личная коллекция не является балансом FluxoGram.</p>`);
 
-let running=false,score=0,deadline=0,timer;
-function move(){let w=$('field').clientWidth,h=$('field').clientHeight;$('target').style.left=36+Math.random()*Math.max(1,w-72)+'px';$('target').style.top=36+Math.random()*Math.max(1,h-72)+'px'}
-function finish(count){clearInterval(timer);running=false;$('target').hidden=true;$('intro').hidden=false;$('start').disabled=false;$('stop').disabled=true;$('start').textContent='Играть снова';$('gameTitle').textContent=count?'Раунд завершён':'Раунд остановлен';$('gameText').textContent=count?`Результат: ${score} очков.`:'Можно начать заново.';if(count){state.best=Math.max(state.best,score);state.played++;save();toast('Результат сохранён')}}
-function tick(){let n=Math.max(0,Math.ceil((deadline-performance.now())/1000));$('time').textContent='00:'+String(n).padStart(2,'0');if(!n)finish(true)}
-$('start').onclick=()=>{if(running)return;running=true;score=0;$('score').textContent='0';$('intro').hidden=true;$('target').hidden=false;$('start').disabled=true;$('stop').disabled=false;deadline=performance.now()+15000;move();tick();timer=setInterval(tick,100)};$('stop').onclick=()=>finish(false);$('target').onclick=()=>{if(!running)return;if(performance.now()>=deadline)return finish(true);score++;$('score').textContent=score;move()};$('rules').onclick=()=>showSheet('Правила арены','<p>Нажимай на синие цели в течение 15 секунд. Каждое попадание приносит одно очко.</p><p>Участие бесплатно, результат не влияет на баланс.</p>');
+// Arena is closed; game handlers are not installed.
+for(const id of ['start','stop','target']){const el=$(id);el.disabled=true;el.onclick=null;}
+$('rules').onclick=arenaUnavailable;
 sync();render();
 
 
@@ -288,7 +287,7 @@ track.addEventListener('pointerup',finishBanner);track.addEventListener('pointer
 setInterval(()=>{if(current==='market'&&overlay.hidden&&motionEnabled()&&!gesture&&matchMedia('(max-width: 760px)').matches&&!track.matches(':hover')&&!track.contains(document.activeElement))banner(bannerIndex+1)},8000);
 go('market');
 
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)finish(false)});
+
 
 
 
@@ -305,9 +304,9 @@ for(const ms of [300,1000,2500])setTimeout(initMiniApp,ms);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)initMiniApp()});
 
 $('sectionMenu').onclick=()=>{
-  const entries=[['free','Free','star'],['arena','Арена','arena'],['market','Маркет','market'],['gifts','Подарки','gift'],['profile','Профиль','user']];
+  const entries=[['free','Free','star'],['arena','Арена · закрыта','arena'],['market','Маркет','market'],['gifts','Подарки','gift'],['profile','Профиль','user']];
   showSheet('Разделы',entries.map(([id,label,ico])=>`<button class="choice sectionChoice ${id===current?'on':''}" data-section="${id}"><span class="flex">${icon(ico)} ${label}</span><span>${id===current?'✓':'›'}</span></button>`).join(''));
-  $('sheetBody').querySelectorAll('[data-section]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.section==='free'){freeUnavailable();return}go(btn.dataset.section);closeSheet()});
+  $('sheetBody').querySelectorAll('[data-section]').forEach(btn=>btn.onclick=()=>{if(btn.dataset.section==='free'){freeUnavailable();return}if(btn.dataset.section==='arena'){arenaUnavailable();return}go(btn.dataset.section);closeSheet()});
 };
 
 if(cloudEnabled){cloudStatus('Подключение к хранилищу…');cloudLoad();window.addEventListener('focus',cloudLoad);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudLoad()});}
